@@ -857,6 +857,33 @@ p { margin: 0; text-wrap: pretty; }
 .prose h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); margin: 42px 0 14px; }
 .prose p { color: var(--text-2); margin: 0 0 18px; font-size: 1.06rem; line-height: 1.72; }
 .prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.blog-whatsapp-cta {
+  display: grid;
+  gap: 18px;
+  margin: clamp(32px, 5vw, 48px) 0;
+  padding: clamp(24px, 4vw, 34px);
+  border: 1px solid color-mix(in oklab, var(--accent) 38%, var(--line));
+  border-radius: var(--radius);
+  background:
+    radial-gradient(90% 140% at 100% 0%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+.blog-whatsapp-cta h2 {
+  margin: 10px 0 0;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  max-width: 13ch;
+}
+.blog-whatsapp-cta p {
+  max-width: 56ch;
+  margin: 12px 0 0;
+}
+.blog-whatsapp-cta .button {
+  width: fit-content;
+}
+.blog-whatsapp-cta .button svg {
+  width: 20px;
+  height: 20px;
+}
 
 /* Tables */
 .table-wrap { overflow-x: auto; margin: 28px 0; border: 1px solid var(--line); border-radius: var(--radius-sm); }

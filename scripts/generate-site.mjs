@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const siteUrl = "https://gestordetrafegofozdoiguacu.com.br";
-const assetVersion = "20260629-1";
+const assetVersion = "20260708-1";
 const brand = "Gestor de Tráfego Foz do Iguaçu";
 const defaultKeywords = [
   "gestor de tráfego Foz do Iguaçu",
@@ -1234,6 +1234,37 @@ function renderBody(body) {
     .join("\n");
 }
 
+function renderBlogWhatsAppCta(page, placement) {
+  const label = placement === "mid" ? "CTA no meio do artigo" : "CTA final do artigo";
+  return `<aside class="blog-whatsapp-cta" data-reveal aria-label="${label}">
+  <div>
+    <span class="eyebrow plain">Tráfego pago</span>
+    <h2>Precisa de ajuda com seu tráfego pago para começar tráfego pago?</h2>
+    <p>Chame no WhatsApp e conte em que ponto sua empresa está. Eu ajudo você a entender o próximo passo com mídia paga, página e rastreamento.</p>
+  </div>
+  <a class="button primary" href="${whatsappHref(`${page.slug}-${placement}`)}" data-whatsapp-link data-gtm="blog_cta_whatsapp" data-event-category="whatsapp" data-event-label="${escapeHtml(`${page.slug}-${placement}`)}">${waSvg()} Falar no WhatsApp</a>
+</aside>`;
+}
+
+function renderBlogBodyWithCtas(post, page) {
+  if (post.body) {
+    const insertAfter = Math.max(3, Math.floor(post.body.length * 0.42));
+    return post.body
+      .flatMap((block, index) => {
+        const renderedBlock = renderBody([block]);
+        return index === insertAfter ? [renderedBlock, renderBlogWhatsAppCta(page, "mid")] : [renderedBlock];
+      })
+      .join("\n");
+  }
+
+  const bodyHtml = post.bodyHtml || "";
+  const paragraphs = [...bodyHtml.matchAll(/<\/p>/g)];
+  if (!paragraphs.length) return `${bodyHtml}\n${renderBlogWhatsAppCta(page, "mid")}`;
+
+  const insertion = paragraphs[Math.max(1, Math.floor(paragraphs.length * 0.42))]?.index + "</p>".length;
+  return `${bodyHtml.slice(0, insertion)}\n${renderBlogWhatsAppCta(page, "mid")}\n${bodyHtml.slice(insertion)}`;
+}
+
 function renderTable(rows) {
   const [head, ...body] = rows;
   return `<div class="table-wrap"><table><thead><tr>${head.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${body
@@ -1621,6 +1652,7 @@ function renderGeneric(page) {
 function renderPost(post) {
   const page = { slug: post.slug, title: post.title, description: post.description, h1: post.h1 || post.title };
   const intro = post.intro || post.description;
+  const articleBody = renderBlogBodyWithCtas(post, page);
   return layout(
     page,
     `<main class="page-main article">
@@ -1629,7 +1661,8 @@ function renderPost(post) {
     <span class="kicker" data-reveal>Conteúdo sobre tráfego pago</span>
     <h1 data-reveal data-delay="60">${escapeHtml(page.h1)}</h1>
     <p class="lede" data-reveal data-delay="120">${escapeHtml(intro)}</p>
-    <div class="prose">${post.bodyHtml || renderBody(post.body)}</div>
+    <div class="prose">${articleBody}</div>
+    ${renderBlogWhatsAppCta(page, "end")}
   </article>
   ${renderRelated(page)}
   ${renderCta(page, post.cta)}
