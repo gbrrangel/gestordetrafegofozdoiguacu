@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const siteUrl = "https://gestordetrafegofozdoiguacu.com.br";
-const assetVersion = "20260708-1";
+const assetVersion = "20261127-1";
 const brand = "Gestor de Tráfego Foz do Iguaçu";
 const defaultKeywords = [
   "gestor de tráfego Foz do Iguaçu",
@@ -1573,6 +1573,11 @@ function renderPackages(packages) {
   </div></section>`;
 }
 
+// A categoria principal dá o rótulo do cartão; alsoCategories põe o post também no filtro de outras.
+function postCategories(post) {
+  return [post.category, ...(post.alsoCategories || [])];
+}
+
 function renderPostArchive() {
   const categories = [
     ["contratacao", "Contratação", "Como escolher gestor e avaliar propostas."],
@@ -1580,8 +1585,9 @@ function renderPostArchive() {
     ["canais", "Canais", "Google Ads, Meta Ads e escolha de plataformas."],
     ["nichos", "Nichos", "Advocacia, turismo, restaurantes e negócios locais."],
     ["conversao", "Conversão", "WhatsApp, landing pages, rastreamento e qualidade de lead."],
-    ["web-design-e-seo", "Web design e SEO", "Site, página e como ser encontrado no Google e nas IAs."],
-  ].filter(([id]) => posts.some((p) => p.category === id)); // categoria sem post não vira botão vazio
+    ["web-design", "Web Design", "Site, landing page, domínio e a página que recebe o clique."],
+    ["seo", "SEO", "SEO, GEO e AEO: ser encontrado no Google e citado pelas IAs."],
+  ].filter(([id]) => posts.some((p) => postCategories(p).includes(id))); // categoria sem post não vira botão vazio
   const categoryLabels = Object.fromEntries(categories.map(([id, label]) => [id, label]));
   return `<section class="section post-archive-section"><div class="wrap">
     <div class="category-list" data-blog-filters data-reveal aria-label="Filtrar posts por tema">
@@ -1590,7 +1596,7 @@ function renderPostArchive() {
       .join("")}</div>
     <div class="post-grid" data-post-grid>${posts
       .map(
-        (p) => `<a class="post-card" href="${p.slug}" data-post-card data-post-category="${escapeHtml(p.category)}" data-reveal><span>${escapeHtml(categoryLabels[p.category] || "Artigo")}</span><strong>${escapeHtml(p.title)}</strong><p>${escapeHtml(p.description)}</p><span class="sc-go">Ler ${arrowSvg()}</span></a>`
+        (p) => `<a class="post-card" href="${p.slug}" data-post-card data-post-category="${escapeHtml(p.category)}"${p.alsoCategories ? ` data-post-categories="${escapeHtml(postCategories(p).join(" "))}"` : ""} data-reveal><span>${escapeHtml(categoryLabels[p.category] || "Artigo")}</span><strong>${escapeHtml(p.title)}</strong><p>${escapeHtml(p.description)}</p><span class="sc-go">Ler ${arrowSvg()}</span></a>`
       )
       .join("")}</div>
   </div></section>`;

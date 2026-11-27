@@ -64,7 +64,8 @@
         button.setAttribute("aria-pressed", String(isActive));
       });
       postCards.forEach(function (card) {
-        var shouldShow = category === "all" || card.dataset.postCategory === category;
+        var categories = (card.dataset.postCategories || card.dataset.postCategory || "").split(" ");
+        var shouldShow = category === "all" || categories.indexOf(category) !== -1;
         card.hidden = !shouldShow;
       });
     };
