@@ -175,6 +175,18 @@ Ao adicionar um post novo:
 
 O arquivo do blog usa uma secao `post-archive-section` para controlar o espacamento entre o texto introdutorio, os filtros e os cards de posts.
 
+### Posts vindos do Freedom (desde 2026-11-27)
+
+Os posts novos sao feitos pela esteira do blog do Freedom (`~/Trabalho/projetos/Freedom/blog/`, secao "Dois sites"
+do `LEIA-ME.md`). O Gabriel aprova na tela de revisao, e o `publicar_foz.py` de la publica um por dia as 9h03:
+insere o post no topo do array `posts`, roda o build, faz commit e push. Ele se recusa a publicar se este repositorio
+tiver mudanca nao commitada ou estiver diferente do GitHub. Por isso: **nao deixe trabalho pela metade aqui**, ou a
+fila do blog para.
+
+O post da esteira usa `bodyHtml` e `faq` (lista de `[pergunta, resposta]`, mostrada no fim do post e no schema
+`FAQPage`). A categoria `web-design-e-seo` existe na lista, mas so vira botao quando algum post a usar: o filtro em
+`renderPostArchive()` esconde categoria sem post.
+
 ### Cuidados com automacao de posts
 
 Automacoes que adicionam posts devem alterar somente o array `posts` em `scripts/generate-site.mjs`, preservando o restante do gerador. Nao substituir o arquivo inteiro por uma versao antiga.
