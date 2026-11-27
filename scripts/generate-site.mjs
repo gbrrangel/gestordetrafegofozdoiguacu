@@ -1580,7 +1580,8 @@ function renderPostArchive() {
     ["canais", "Canais", "Google Ads, Meta Ads e escolha de plataformas."],
     ["nichos", "Nichos", "Advocacia, turismo, restaurantes e negócios locais."],
     ["conversao", "Conversão", "WhatsApp, landing pages, rastreamento e qualidade de lead."],
-  ];
+    ["web-design-e-seo", "Web design e SEO", "Site, página e como ser encontrado no Google e nas IAs."],
+  ].filter(([id]) => posts.some((p) => p.category === id)); // categoria sem post não vira botão vazio
   const categoryLabels = Object.fromEntries(categories.map(([id, label]) => [id, label]));
   return `<section class="section post-archive-section"><div class="wrap">
     <div class="category-list" data-blog-filters data-reveal aria-label="Filtrar posts por tema">
@@ -1650,7 +1651,7 @@ function renderGeneric(page) {
 }
 
 function renderPost(post) {
-  const page = { slug: post.slug, title: post.title, description: post.description, h1: post.h1 || post.title };
+  const page = { slug: post.slug, title: post.title, description: post.description, h1: post.h1 || post.title, faq: post.faq };
   const intro = post.intro || post.description;
   const articleBody = renderBlogBodyWithCtas(post, page);
   return layout(
@@ -1664,7 +1665,7 @@ function renderPost(post) {
     <div class="prose">${articleBody}</div>
     ${renderBlogWhatsAppCta(page, "end")}
   </article>
-  ${renderRelated(page)}
+  ${post.faq ? `${renderFaq(post.faq)}\n  ` : ""}${renderRelated(page)}
   ${renderCta(page, post.cta)}
 </main>`
   );
