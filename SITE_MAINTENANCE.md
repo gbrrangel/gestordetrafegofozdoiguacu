@@ -184,8 +184,9 @@ tiver mudanca nao commitada ou estiver diferente do GitHub. Por isso: **nao deix
 fila do blog para.
 
 O post da esteira usa `bodyHtml` e `faq` (lista de `[pergunta, resposta]`, mostrada no fim do post e no schema
-`FAQPage`). A categoria `web-design-e-seo` existe na lista, mas so vira botao quando algum post a usar: o filtro em
-`renderPostArchive()` esconde categoria sem post.
+`FAQPage`). As categorias `web-design` e `seo` existem na lista, mas so viram botao quando algum post as usar: o
+filtro em `renderPostArchive()` esconde categoria sem post. Um post pode estar em mais de uma categoria: `category` e a
+principal (da o rotulo do cartao) e `alsoCategories` lista as outras, que entram em `data-post-categories` e no filtro.
 
 ### Cuidados com automacao de posts
 
