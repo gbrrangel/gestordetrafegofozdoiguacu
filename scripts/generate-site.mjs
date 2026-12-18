@@ -1733,7 +1733,7 @@ function renderPost(post) {
 
 function layout(page, content, jsonLd) {
   jsonLd = jsonLd || [];
-  const json = [localBusinessJson(), breadcrumbJson(page), ...(page.faq ? [faqJson(page.faq)] : []), ...jsonLd];
+  const json = [localBusinessJson(), ...(page.notFound ? [] : [breadcrumbJson(page)]), ...(page.faq ? [faqJson(page.faq)] : []), ...jsonLd];
   const canonicalUrl = absolute(page.slug);
   const keywords = page.keywords || metaKeywords(page);
   return `<!doctype html>
@@ -1744,14 +1744,12 @@ function layout(page, content, jsonLd) {
   <title>${escapeHtml(page.title)}</title>
   <meta name="description" content="${escapeHtml(page.description)}">
   <meta name="keywords" content="${escapeHtml(keywords)}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="robots" content="${page.notFound ? "noindex, follow" : "index, follow, max-image-preview:large"}">
   <meta name="author" content="${escapeHtml(brand)}">
-  <link rel="canonical" href="${canonicalUrl}">
-  <meta property="og:title" content="${escapeHtml(page.title)}">
+${page.notFound ? "" : `  <link rel="canonical" href="${canonicalUrl}">\n`}  <meta property="og:title" content="${escapeHtml(page.title)}">
   <meta property="og:description" content="${escapeHtml(page.description)}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="${canonicalUrl}">
-  <meta property="og:site_name" content="${escapeHtml(brand)}">
+${page.notFound ? "" : `  <meta property="og:url" content="${canonicalUrl}">\n`}  <meta property="og:site_name" content="${escapeHtml(brand)}">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${escapeHtml(page.title)}">
@@ -1796,6 +1794,32 @@ function layout(page, content, jsonLd) {
 </html>`;
 }
 
+// Servida pelo Worker, com status 404, em todo endereco que nao existe. Fica fora de `pages` e do sitemap.
+function renderNotFound() {
+  const page = {
+    slug: "/404",
+    title: "Página não encontrada | Gestor de Tráfego Foz do Iguaçu",
+    description: "O endereço que você abriu não existe ou mudou de lugar.",
+    h1: "Página não encontrada",
+    notFound: true,
+  };
+  return layout(
+    page,
+    `<main class="page-main">
+  <section class="page-hero"><div class="wrap">
+    <span class="kicker" data-reveal>Erro 404</span>
+    <h1 data-reveal data-delay="60">${page.h1}</h1>
+    <p class="lede" data-reveal data-delay="120">O endereço que você abriu não existe ou mudou de lugar. Volte para o início ou siga por um dos links abaixo.</p>
+    <div class="hero-actions" data-reveal data-delay="180">
+      <a class="button primary" href="/" data-gtm="404_inicio" data-event-category="navegacao" data-event-label="/404">Ir para o início ${arrowSvg("arrow")}</a>
+      <a class="button ghost" href="${whatsappHref(page.slug)}" data-whatsapp-link data-gtm="404_whatsapp" data-event-category="whatsapp" data-event-label="/404">Falar no WhatsApp</a>
+    </div>
+  </div></section>
+  ${renderRelated(page)}
+</main>`,
+  );
+}
+
 function buildPage(page) {
   if (page.type === "home") return layout(page, renderHome(page));
   return layout(page, renderGeneric(page));
@@ -1809,6 +1833,7 @@ function writePage(slug, html) {
 
 for (const page of pages) writePage(page.slug, buildPage(page));
 for (const post of posts) writePage(post.slug, renderPost(post));
+writeFileSync("404.html", renderNotFound());
 
 writeFileSync(
   "robots.txt",

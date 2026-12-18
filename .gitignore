@@ -9,6 +9,7 @@ graphify-out/
 !SITE_MAINTENANCE.md
 
 # Generated site output. Cloudflare runs npm run build and publishes dist/.
+/404.html
 /blog/
 /consultoria/
 /contato/

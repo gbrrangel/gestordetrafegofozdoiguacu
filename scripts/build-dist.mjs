@@ -3,6 +3,7 @@ import { basename, dirname, join } from "node:path";
 import "./generate-site.mjs";
 
 const publishItems = [
+  "404.html",
   "assets",
   "blog",
   "consultoria",

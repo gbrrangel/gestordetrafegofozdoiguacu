@@ -65,10 +65,15 @@ O `wrangler.jsonc` aponta o Worker/Assets para:
 ```json
 {
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }
 ```
+
+O `binding` e obrigatorio: sem ele, `env.ASSETS` nao existe no Worker e todo endereco que nao e arquivo responde erro 500
+(aconteceu ate 2026-12-18). Pagina inexistente recebe o `404.html` com status 404, por `notFound()` em `src/worker.js`;
+o conteudo dela esta em `renderNotFound()`, no gerador. Conferir depois do deploy: `curl -I` num endereco inventado da 404.
 
 ## Fluxo correto para editar
 

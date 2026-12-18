@@ -202,6 +202,16 @@ async function handleLead(request, env) {
   return json({ ok: true });
 }
 
+// Pagina inexistente: o conteudo de 404.html com status 404 de verdade.
+async function notFound(env, url) {
+  const page = await env.ASSETS.fetch(new URL("/404", url.origin));
+  if (!page.ok) return new Response("Pagina nao encontrada.", { status: 404 });
+  const headers = new Headers(page.headers);
+  headers.delete("etag");
+  headers.set("cache-control", "no-store");
+  return new Response(page.body, { status: 404, headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -215,6 +225,8 @@ export default {
       return handleLead(request, env);
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    if (response.status !== 404 || !["GET", "HEAD"].includes(request.method)) return response;
+    return notFound(env, url);
   },
 };
